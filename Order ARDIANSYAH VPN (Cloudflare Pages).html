@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ARDIANSYAH VPN — Order Akun Server Jakarta (ardiansyah-jkt1)</title>
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #090d16;
+            color: #e2e8f0;
+            -webkit-tap-highlight-color: transparent;
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(6, 182, 212, 0.12) 0px, transparent 50%),
+                radial-gradient(at 100% 0%, rgba(16, 185, 129, 0.09) 0px, transparent 50%);
+        }
+        .card-active {
+            border-color: #22d3ee !important;
+            background-color: rgba(34, 211, 238, 0.08) !important;
+            box-shadow: 0 0 0 1px #22d3ee, 0 10px 25px -10px rgba(34, 211, 238, 0.25);
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #090d16;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1e293b;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between antialiased selection:bg-cyan-400 selection:text-slate-950">
+
+    <!-- Notifikasi Toast (Pengganti alert()) -->
+    <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 transform -translate-y-24 opacity-0 transition-all duration-300 pointer-events-none w-[90%] max-w-sm">
+        <div id="toast-box" class="bg-slate-900/95 backdrop-blur-md border border-emerald-500/40 text-slate-100 px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-3 text-xs sm:text-sm font-medium">
+            <span id="toast-icon" class="text-emerald-400 shrink-0">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>
+            </span>
+            <span id="toast-message">Berhasil</span>
+        </div>
+    </div>
+
+    <!-- Modal Pratinjau QRIS Penuh -->
+    <div id="qris-modal" class="fixed inset-0 z-50 hidden bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeQrisModal()">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-5 text-slate-900 shadow-2xl space-y-4 relative" onclick="event.stopPropagation()">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+                <div>
+                    <span class="font-black text-lg tracking-tight text-slate-900">QRIS PEMBAYARAN</span>
+                    <p class="text-[11px] text-slate-500 font-medium">Screenshot layar ini untuk scan di DANA / OVO / GoPay / M-Banking</p>
+                </div>
+                <button type="button" onclick="closeQrisModal()" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            
+            <div class="text-center space-y-1">
+                <h3 class="font-extrabold text-xl text-slate-900">GasTopup, Konter</h3>
+                <p class="text-xs font-mono text-slate-600">NMID : ID1026653770689 • A01</p>
+            </div>
+
+            <div class="flex justify-center p-3 bg-slate-50 rounded-2xl border border-slate-200" id="modal-qr-slot">
+                <!-- Diisi otomatis dari gambar/canvas QRIS utama -->
+            </div>
+
+            <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-center">
+                <span class="text-xs text-emerald-700 block">Nominal Transfer Sesuai Paket:</span>
+                <span id="modal-total-amount" class="text-xl font-black font-mono text-emerald-700">Rp 6.000</span>
+            </div>
+
+            <button type="button" onclick="closeQrisModal()" class="w-full py-3 rounded-xl bg-slate-900 text-white font-bold text-sm">
+                Tutup Tampilan Penuh
+            </button>
+        </div>
+    </div>
+
+    <!-- Header Utama -->
+    <header class="sticky top-0 z-30 bg-slate-950/85 backdrop-blur-lg border-b border-slate-800/80">
+        <div class="max-w-xl mx-auto px-4 py-3.5 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-400 to-emerald-400 flex items-center justify-center text-slate-950 font-black text-base shadow-lg shadow-cyan-500/20 shrink-0">
+                    AVPN
+                </div>
+                <div>
+                    <h1 class="font-extrabold text-white tracking-tight text-base sm:text-lg leading-tight">ARDIANSYAH VPN</h1>
+                    <div class="flex items-center gap-1.5 text-xs text-cyan-400 font-mono">
+                        <span class="relative flex h-2 w-2">
+                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                            <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-400"></span>
+                        </span>
+                        <span>Server Jakarta (ardiansyah-jkt1)</span>
+                    </div>
+                </div>
+            </div>
+
+            <a href="https://wa.me/6285266069807?text=Halo%20Admin%20Ardiansyah%20VPN,%20saya%20mau%20tanya%20seputar%20akun%20VPN."
+               target="_blank" rel="noopener noreferrer"
+               class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-200 text-xs font-semibold flex items-center gap-1.5 transition shrink-0">
+                <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                <span>Chat Admin</span>
+            </a>
+        </div>
+    </header>
+
+    <!-- Konten Utama -->
+    <main class="max-w-xl w-full mx-auto px-4 py-5 space-y-6">
+
+        <!-- Badge Informasi Kompabilitas & Limit -->
+        <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div class="flex items-center gap-2 text-xs text-slate-300">
+                <span class="px-2 py-0.5 rounded-md bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 font-semibold">id1.art99.my.id</span>
+                <span>Support <strong>1FTunnel</strong>, <strong>HTTP Custom</strong>, <strong>NetMod</strong></span>
+            </div>
+            <div class="inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-400 bg-emerald-500/10 border border-emerald-500/25 px-2.5 py-1 rounded-lg self-start sm:self-auto shrink-0">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
+                <span>Limit 2 IP / Device</span>
+            </div>
+        </div>
+
+        <!-- LANGKAH 1: PILIH PROTOKOL -->
+        <section class="space-y-3">
+            <div class="flex items-center gap-2">
+                <span class="w-6 h-6 rounded-lg bg-cyan-400 text-slate-950 font-extrabold text-xs flex items-center justify-center">1</span>
+                <h2 class="text-sm font-bold uppercase tracking-wider text-slate-200">Pilih Protokol VPN</h2>
+            </div>
+
+            <div class="grid grid-cols-1 gap-2.5">
+                <!-- VLESS (WS/TLS) -->
+                <button type="button" onclick="setProtocol('VLESS (WS/TLS)')" id="proto-vless"
+                    class="proto-btn card-active text-left p-4 rounded-2xl bg-slate-900/90 border border-slate-800 transition-all flex items-start justify-between gap-3">
+                    <div class="space-y-1">
+                        <div class="flex items-center gap-2">
+                            <span class="font-bold text-white text-sm sm:text-base">VLESS (WS/TLS)</span>
+                            <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300">PORT 443 / 80</span>
+                        </div>
+                        <p class="text-xs text-slate-400 leading-relaxed">Koneksi stabil & cepat untuk streaming, game ringan, dan harian (TLS & Non-TLS).</p>
+                    </div>
+                    <div class="indicator w-5 h-5 rounded-full border-2 border-cyan-400 flex items-center justify-center shrink-0 mt-0.5">
+                        <div class="w-2.5 h-2.5 rounded-full bg-cyan-400"></div>
+                    </div>
+                </button>
+
+                <!-- SSH WebSocket -->
+                <button type="button" onclick="setProtocol('SSH WebSocket')" id="proto-ssh"
+                    class="proto-btn text-left p-4 rounded-2xl bg-slate-900/90 border border-slate-800 hover:border-slate-700 transition-all flex items-start justify-between gap-3">
+                    <div class="space-y-1">
+                        <div class="flex items-center gap-2">
+                            <span class="font-bold text-white text-sm sm:text-base">SSH WebSocket</span>
+                            <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300">WS & SSL</span>
+                        </div>
+                        <p class="text-xs text-slate-400 leading-relaxed">Ringan di baterai & cepat reconnect memakai payload WebSocket CDN / SSL.</p>
+                    </div>
+                    <div class="indicator w-5 h-5 rounded-full border-2 border-slate-600 flex items-center justify-center shrink-0 mt-0.5">
+                        <div class="w-2.5 h-2.5 rounded-full bg-transparent"></div>
+                    </div>
+                </button>
+
+                <!-- SlowDNS (dnstt) -->
+                <button type="button" onclick="setProtocol('SlowDNS (dnstt)')" id="proto-slowdns"
+                    class="proto-btn text-left p-4 rounded-2xl bg-slate-900/90 border border-slate-800 hover:border-slate-700 transition-all flex items-start justify-between gap-3">
+                    <div class="space-y-1">
+                        <div class="flex items-center gap-2">
+                            <span class="font-bold text-white text-sm sm:text-base">SlowDNS (dnstt)</span>
+                            <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-amber-500/15 text-amber-300">JALUR DNS</span>
+                        </div>
+                        <p class="text-xs text-slate-400 leading-relaxed">Khusus kondisi sinyal sulit / tembus jalur DNS (<code class="text-cyan-300">ns-id1.art99.my.id</code>).</p>
+                    </div>
+                    <div class="indicator w-5 h-5 rounded-full border-2 border-slate-600 flex items-center justify-center shrink-0 mt-0.5">
+                        <div class="w-2.5 h-2.5 rounded-full bg-transparent"></div>
+                    </div>
+                </button>
+            </div>
+        </section>
+
+        <!-- LANGKAH 2: PILIH DURASI & HARGA -->
+        <section class="space-y-3">
+            <div class="flex items-center gap-2">
+                <span class="w-6 h-6 rounded-lg bg-cyan-400 text-slate-950 font-extrabold text-xs flex items-center justify-center">2</span>
+                <h2 class="text-sm font-bold uppercase tracking-wider text-slate-200">Pilih Masa Aktif & Harga</h2>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2.5 sm:gap-3">
+                <!-- 7 Hari: Rp 3.500 -->
+                <button type="button" onclick="setPlan(7, 3500)" id="plan-7"
+                    class="plan-btn p-3.5 rounded-2xl bg-slate-900/90 border border-slate-800 hover:border-slate-700 text-center transition-all flex flex-col justify-between">
+                    <span class="text-[11px] text-slate-400 font-medium">Mingguan</span>
+                    <span class="text-base sm:text-lg font-extrabold text-white my-1">7 Hari</span>
+                    <span class="text-xs sm:text-sm font-mono font-bold text-cyan-400">Rp 3.500</span>
+                </button>
+
+                <!-- 15 Hari: Rp 6.000 (Terlaris - Default Selected) -->
+                <button type="button" onclick="setPlan(15, 6000)" id="plan-15"
+                    class="plan-btn card-active relative p-3.5 rounded-2xl bg-slate-900/90 border border-slate-800 text-center transition-all flex flex-col justify-between">
+                    <span class="absolute -top-2.5 left-1/2 -translate-x-1/2 bg-gradient-to-r from-cyan-400 to-emerald-400 text-slate-950 text-[10px] font-black px-2.5 py-0.5 rounded-full uppercase tracking-wide shadow">
+                        Terlaris
+                    </span>
+                    <span class="text-[11px] text-slate-400 font-medium mt-1">2 Minggu</span>
+                    <span class="text-base sm:text-lg font-extrabold text-white my-1">15 Hari</span>
+                    <span class="text-xs sm:text-sm font-mono font-bold text-cyan-400">Rp 6.000</span>
+                </button>
+
+                <!-- 30 Hari: Rp 10.000 (Hemat) -->
+                <button type="button" onclick="setPlan(30, 10000)" id="plan-30"
+                    class="plan-btn relative p-3.5 rounded-2xl bg-slate-900/90 border border-slate-800 hover:border-slate-700 text-center transition-all flex flex-col justify-between">
+                    <span class="absolute -top-2.5 left-1/2 -translate-x-1/2 bg-emerald-500 text-slate-950 text-[10px] font-black px-2.5 py-0.5 rounded-full uppercase tracking-wide shadow">
+                        Hemat
+                    </span>
+                    <span class="text-[11px] text-slate-400 font-medium mt-1">1 Bulan</span>
+                    <span class="text-base sm:text-lg font-extrabold text-white my-1">30 Hari</span>
+                    <span class="text-xs sm:text-sm font-mono font-bold text-cyan-400">Rp 10.000</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- LANGKAH 3: DETAIL AKUN -->
+        <section class="space-y-3">
+            <div class="flex items-center gap-2">
+                <span class="w-6 h-6 rounded-lg bg-cyan-400 text-slate-950 font-extrabold text-xs flex items-center justify-center">3</span>
+                <h2 class="text-sm font-bold uppercase tracking-wider text-slate-200">Data Akun yang Diinginkan</h2>
+            </div>
+
+            <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-4">
+                <!-- Input Username -->
+                <div>
+                    <label for="username" class="block text-xs font-semibold text-slate-300 mb-1.5">
+                        Username yang Diinginkan <span class="text-rose-400">*</span>
+                    </label>
+                    <div class="relative flex items-center">
+                        <input type="text" id="username" maxlength="16" autocomplete="off"
+                            placeholder="contoh: alfen01"
+                            oninput="sanitizeUsername(this)"
+                            class="w-full bg-slate-950 border border-slate-800 focus:border-cyan-400 focus:outline-none rounded-xl px-3.5 py-3 text-white font-mono text-sm placeholder:text-slate-600 transition">
+                        <span class="absolute right-3 text-[11px] font-mono text-slate-500 select-none">@jkt1</span>
+                    </div>
+                    <p id="username-hint" class="text-[11px] text-slate-500 mt-1">
+                        Gunakan huruf kecil & angka saja tanpa spasi (minimal 3 karakter).
+                    </p>
+                </div>
+
+                <!-- Input Catatan / Custom Bug / SNI (Opsional) -->
+                <div>
+                    <label for="notes" class="block text-xs font-semibold text-slate-300 mb-1.5">
+                        Catatan / Custom Bug / SNI <span class="text-slate-500 font-normal">(Opsional)</span>
+                    </label>
+                    <input type="text" id="notes" maxlength="80"
+                        placeholder="contoh: Pakai di 1FTunnel / kartu Telkomsel / XL"
+                        class="w-full bg-slate-950 border border-slate-800 focus:border-cyan-400 focus:outline-none rounded-xl px-3.5 py-2.5 text-slate-200 text-xs sm:text-sm placeholder:text-slate-600 transition">
+                </div>
+            </div>
+        </section>
+
+        <!-- LANGKAH 4: PEMBAYARAN QRIS -->
+        <section class="space-y-3">
+            <div class="flex items-center gap-2">
+                <span class="w-6 h-6 rounded-lg bg-cyan-400 text-slate-950 font-extrabold text-xs flex items-center justify-center">4</span>
+                <h2 class="text-sm font-bold uppercase tracking-wider text-slate-200">Pembayaran via QRIS</h2>
+            </div>
+
+            <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
+                
+                <!-- Ringkasan Nominal Transfer -->
+                <div class="bg-slate-950 border border-slate-800 rounded-xl p-3.5 flex items-center justify-between">
+                    <div>
+                        <span class="text-[11px] text-slate-400 block">Total Transfer Pas</span>
+                        <span id="summary-label" class="text-xs font-medium text-slate-200">VLESS (WS/TLS) • 15 Hari</span>
+                    </div>
+                    <span id="total-price" class="text-xl sm:text-2xl font-black font-mono text-emerald-400">Rp 6.000</span>
+                </div>
+
+                <!-- Kartu QRIS GasTopup, Konter -->
+                <div class="bg-white rounded-2xl p-4 text-slate-900 shadow-xl space-y-3">
+                    <div class="flex items-center justify-between border-b border-slate-200 pb-2.5">
+                        <div class="flex items-center gap-2">
+                            <span class="bg-slate-900 text-white font-black text-xs px-2 py-1 rounded tracking-tight">QRIS</span>
+                            <span class="text-[11px] font-semibold text-slate-500">All E-Wallet & M-Banking</span>
+                        </div>
+                        <span class="text-[11px] font-bold text-rose-600">GPN</span>
+                    </div>
+
+                    <div class="text-center space-y-0.5">
+                        <h3 class="font-extrabold text-lg text-slate-900 leading-tight">GasTopup, Konter</h3>
+                        <p class="text-xs font-mono font-semibold text-slate-600">NMID : ID1026653770689 - A01</p>
+                    </div>
+
+                    <!-- Area Gambar QRIS: Otomatis memuat ./qris.jpg jika tersedia di Cloudflare Pages, fallback ke Visual QR Card -->
+                    <div class="flex flex-col items-center justify-center">
+                        <div id="qris-visual-wrapper" class="p-2.5 bg-white border-2 border-slate-200 rounded-2xl relative">
+                            <img src="./qris.jpg" alt="QRIS GasTopup, Konter" id="qris-real-img"
+                                class="w-52 h-52 object-contain rounded-lg"
+                                onerror="handleQrisFallback(this)">
+                            
+                            <!-- Fallback Canvas QR jika qris.jpg belum diunggah ke folder Cloudflare Pages -->
+                            <div id="qris-fallback-box" class="hidden flex-col items-center">
+                                <canvas id="qris-canvas" width="208" height="208" class="rounded-lg"></canvas>
+                                <span class="mt-1.5 text-[10px] font-mono text-slate-500 bg-slate-100 px-2 py-0.5 rounded">
+                                    Tip: Upload file <strong>qris.jpg</strong> ke folder web
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-center pt-1">
+                        <button type="button" onclick="openQrisModal()"
+                            class="w-full py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs flex items-center justify-center gap-2 transition active:scale-[0.99]">
+                            <svg class="w-4 h-4 text-slate-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7"></path></svg>
+                            <span>Simpan / Lihat QRIS Penuh</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Petunjuk Singkat -->
+                <div class="text-xs text-slate-400 bg-slate-950/70 border border-slate-800/80 rounded-xl p-3 space-y-1 leading-relaxed">
+                    <p class="font-semibold text-slate-200">Cara Order Cepat:</p>
+                    <p>1. Scan atau screenshot kode QRIS <strong>GasTopup, Konter</strong> di atas.</p>
+                    <p>2. Transfer sesuai nominal paket (<strong id="step-price-text" class="text-cyan-400">Rp 6.000</strong>).</p>
+                    <p>3. Klik tombol hijau di bawah lalu <strong>lampirkan bukti transfer</strong> di chat WhatsApp admin.</p>
+                </div>
+
+                <!-- Tombol Utama: Kirim Konfirmasi ke WhatsApp -->
+                <div class="space-y-2.5 pt-1">
+                    <button type="button" onclick="sendWhatsAppOrder()"
+                        class="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-emerald-400 to-cyan-400 hover:opacity-95 text-slate-950 font-extrabold text-sm sm:text-base shadow-lg shadow-emerald-500/20 transition active:scale-[0.99] flex items-center justify-center gap-2">
+                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z"/>
+                        </svg>
+                        <span>Kirim Konfirmasi Order ke WhatsApp</span>
+                    </button>
+
+                    <!-- Tombol Cadangan: Salin Format Order -->
+                    <button type="button" onclick="copyOrderFormat()"
+                        class="w-full py-2.5 px-4 rounded-xl bg-slate-800/90 hover:bg-slate-800 border border-slate-700 text-slate-200 font-semibold text-xs flex items-center justify-center gap-2 transition active:scale-[0.99]">
+                        <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path></svg>
+                        <span>Salin Format Order</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer & Ketentuan Layanan -->
+    <footer class="border-t border-slate-800/80 bg-slate-950/60 mt-8 py-6 px-4 text-xs text-slate-400">
+        <div class="max-w-xl mx-auto space-y-3 text-center">
+            <div class="inline-flex flex-wrap items-center justify-center gap-2 text-[11px] bg-slate-900 border border-slate-800 px-3 py-1.5 rounded-xl text-slate-300">
+                <span class="text-amber-400 font-bold">Ketentuan Layanan:</span>
+                <span>Maksimal 2 IP / Device</span>
+                <span>•</span>
+                <span>Dilarang Torrent, DDoS, & Carding</span>
+            </div>
+            <p class="text-slate-300 font-medium">
+                ARDIANSYAH VPN • Server Jakarta (<span class="font-mono text-cyan-400">id1.art99.my.id</span>)
+            </p>
+            <p>
+                Admin WhatsApp: 
+                <a href="https://wa.me/6285266069807" target="_blank" rel="noopener noreferrer" class="text-emerald-400 font-mono font-semibold hover:underline">
+                    0852-6606-9807
+                </a>
+            </p>
+        </div>
+    </footer>
+
+    <!-- Logic Interaktif -->
+    <script>
+        // State Pesanan
+        const state = {
+            protocol: 'VLESS (WS/TLS)',
+            duration: 15,
+            price: 6000,
+            username: '',
+            notes: '',
+            usingFallbackQr: false
+        };
+
+        // Format Rupiah
+        function formatRupiah(num) {
+            return 'Rp ' + num.toLocaleString('id-ID');
+        }
+
+        // Tampilkan Notifikasi Toast
+        function showToast(msg, isError = false) {
+            const toast = document.getElementById('toast');
+            const box = document.getElementById('toast-box');
+            const icon = document.getElementById('toast-icon');
+            const text = document.getElementById('toast-message');
+
+            text.textContent = msg;
+            if (isError) {
+                box.classList.remove('border-emerald-500/40');
+                box.classList.add('border-rose-500/50');
+                icon.className = 'text-rose-400 shrink-0';
+                icon.innerHTML = `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>`;
+            } else {
+                box.classList.remove('border-rose-500/50');
+                box.classList.add('border-emerald-500/40');
+                icon.className = 'text-emerald-400 shrink-0';
+                icon.innerHTML = `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>`;
+            }
+
+            toast.classList.remove('-translate-y-24', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+
+            setTimeout(() => {
+                toast.classList.remove('translate-y-0', 'opacity-100');
+                toast.classList.add('-translate-y-24', 'opacity-0');
+            }, 3200);
+        }
+
+        // Pilih Protokol
+        function setProtocol(protoName) {
+            state.protocol = protoName;
+
+            document.querySelectorAll('.proto-btn').forEach(btn => {
+                btn.classList.remove('card-active');
+                const ring = btn.querySelector('.indicator');
+                const dot = ring.firstElementChild;
+                ring.classList.remove('border-cyan-400');
+                ring.classList.add('border-slate-600');
+                dot.classList.remove('bg-cyan-400');
+                dot.classList.add('bg-transparent');
+            });
+
+            const mapId = {
+                'VLESS (WS/TLS)': 'proto-vless',
+                'SSH WebSocket': 'proto-ssh',
+                'SlowDNS (dnstt)': 'proto-slowdns'
+            };
+
+            const activeBtn = document.getElementById(mapId[protoName]);
+            activeBtn.classList.add('card-active');
+            const activeRing = activeBtn.querySelector('.indicator');
+            const activeDot = activeRing.firstElementChild;
+            activeRing.classList.remove('border-slate-600');
+            activeRing.classList.add('border-cyan-400');
+            activeDot.classList.remove('bg-transparent');
+            activeDot.classList.add('bg-cyan-400');
+
+            updateSummary();
+        }
+
+        // Pilih Durasi & Harga
+        function setPlan(days, price) {
+            state.duration = days;
+            state.price = price;
+
+            document.querySelectorAll('.plan-btn').forEach(btn => {
+                btn.classList.remove('card-active');
+            });
+            document.getElementById(`plan-${days}`).classList.add('card-active');
+
+            updateSummary();
+        }
+
+        // Perbarui Ringkasan Nominal
+        function updateSummary() {
+            const formatted = formatRupiah(state.price);
+            document.getElementById('summary-label').textContent = `${state.protocol} • ${state.duration} Hari`;
+            document.getElementById('total-price').textContent = formatted;
+            document.getElementById('step-price-text').textContent = formatted;
+            document.getElementById('modal-total-amount').textContent = formatted;
+        }
+
+        // Sanitasi Input Username (huruf kecil & angka saja)
+        function sanitizeUsername(input) {
+            const cleaned = input.value.toLowerCase().replace(/[^a-z0-9]/g, '');
+            input.value = cleaned;
+            state.username = cleaned;
+
+            const hint = document.getElementById('username-hint');
+            if (cleaned.length > 0 && cleaned.length < 3) {
+                hint.className = 'text-[11px] text-rose-400 font-medium mt-1';
+                hint.textContent = 'Username minimal 3 karakter (huruf atau angka).';
+            } else {
+                hint.className = 'text-[11px] text-slate-500 mt-1';
+                hint.textContent = 'Gunakan huruf kecil & angka saja tanpa spasi (minimal 3 karakter).';
+            }
+        }
+
+        // Generate Kode Order Unik
+        function generateOrderId() {
+            const now = new Date();
+            const pad = n => String(n).padStart(2, '0');
+            const rand = Math.floor(100 + Math.random() * 900);
+            return `ORD-${pad(now.getDate())}${pad(now.getMonth() + 1)}-${rand}`;
+        }
+
+        // Susun Teks Format Pesanan WhatsApp
+        function buildOrderMessage() {
+            const orderId = generateOrderId();
+            const notesVal = document.getElementById('notes').value.trim();
+            const priceText = formatRupiah(state.price);
+
+            let lines = [
+                `*KONFIRMASI ORDER ARDIANSYAH VPN*`,
+                `--------------------------------`,
+                `• *Order ID:* ${orderId}`,
+                `• *Server:* Jakarta (ardiansyah-jkt1)`,
+                `• *Protokol:* ${state.protocol}`,
+                `• *Durasi:* ${state.duration} Hari`,
+                `• *Username:* ${state.username}`,
+                `• *Total Bayar:* ${priceText}`
+            ];
+
+            if (notesVal) {
+                lines.push(`• *Catatan/Bug:* ${notesVal}`);
+            }
+
+            lines.push(
+                `--------------------------------`,
+                `Pembayaran via *QRIS GasTopup, Konter*.`,
+                `_(Saya lampirkan bukti transfer di bawah ini)_`
+            );
+
+            return lines.join('\n');
+        }
+
+        // Validasi Sebelum Kirim / Salin
+        function validateForm() {
+            const userInput = document.getElementById('username');
+            const val = userInput.value.trim();
+            state.username = val;
+
+            if (val.length < 3) {
+                userInput.focus();
+                const hint = document.getElementById('username-hint');
+                hint.className = 'text-[11px] text-rose-400 font-semibold mt-1';
+                hint.textContent = 'Wajib diisi minimal 3 karakter (contoh: alfen01)!';
+                showToast('Isi username minimal 3 karakter terlebih dahulu.', true);
+                return false;
+            }
+            return true;
+        }
+
+        // Kirim ke WhatsApp Admin (085266069807)
+        function sendWhatsAppOrder() {
+            if (!validateForm()) return;
+
+            const message = buildOrderMessage();
+            const waUrl = `https://wa.me/6285266069807?text=${encodeURIComponent(message)}`;
+            window.open(waUrl, '_blank', 'noopener,noreferrer');
+            showToast('Membuka WhatsApp... Jangan lupa lampirkan bukti bayar.');
+        }
+
+        // Salin Format Order ke Clipboard (Fallback aman)
+        function copyOrderFormat() {
+            if (!validateForm()) return;
+
+            const message = buildOrderMessage();
+            const tempTextarea = document.createElement('textarea');
+            tempTextarea.value = message;
+            tempTextarea.style.position = 'fixed';
+            tempTextarea.style.opacity = '0';
+            document.body.appendChild(tempTextarea);
+            tempTextarea.select();
+            tempTextarea.setSelectionRange(0, 99999);
+
+            try {
+                document.execCommand('copy');
+                showToast('Format order berhasil disalin! Silakan tempel di WhatsApp.');
+            } catch (e) {
+                showToast('Gagal menyalin otomatis.', true);
+            }
+            document.body.removeChild(tempTextarea);
+        }
+
+        // Fallback Generator Visual QRIS apabila ./qris.jpg belum ada di folder Cloudflare Pages
+        function handleQrisFallback(imgEl) {
+            imgEl.classList.add('hidden');
+            const box = document.getElementById('qris-fallback-box');
+            box.classList.remove('hidden');
+            box.classList.add('flex');
+            state.usingFallbackQr = true;
+            drawDeterministicQr('qris-canvas', '00020101021126610014ID.CO.QRIS.WWW01189360091537706890000215ID10266537706890303A015204481453033605802ID5915GasTopup Konter6009OKU SELATAN');
+        }
+
+        // Gambar Matrix QR deterministik bersih pada Canvas
+        function drawDeterministicQr(canvasId, seedText) {
+            const canvas = document.getElementById(canvasId);
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const size = canvas.width;
+            const modules = 29;
+            const cell = Math.floor(size / (modules + 2));
+            const offset = Math.floor((size - cell * modules) / 2);
+
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, size, size);
+            ctx.fillStyle = '#0f172a';
+
+            // Helper gambar Finder Pattern 7x7
+            const drawFinder = (gx, gy) => {
+                ctx.fillStyle = '#0f172a';
+                ctx.fillRect(offset + gx * cell, offset + gy * cell, 7 * cell, 7 * cell);
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(offset + (gx + 1) * cell, offset + (gy + 1) * cell, 5 * cell, 5 * cell);
+                ctx.fillStyle = '#0f172a';
+                ctx.fillRect(offset + (gx + 2) * cell, offset + (gy + 2) * cell, 3 * cell, 3 * cell);
+            };
+
+            drawFinder(0, 0);
+            drawFinder(modules - 7, 0);
+            drawFinder(0, modules - 7);
+
+            // Alignment pattern
+            const ax = modules - 9, ay = modules - 9;
+            ctx.fillStyle = '#0f172a';
+            ctx.fillRect(offset + ax * cell, offset + ay * cell, 5 * cell, 5 * cell);
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(offset + (ax + 1) * cell, offset + (ay + 1) * cell, 3 * cell, 3 * cell);
+            ctx.fillStyle = '#0f172a';
+            ctx.fillRect(offset + (ax + 2) * cell, offset + (ay + 2) * cell, cell, cell);
+
+            // Hash sederhana dari string NMID agar pola konsisten
+            let hash = 2166136261;
+            for (let i = 0; i < seedText.length; i++) {
+                hash ^= seedText.charCodeAt(i);
+                hash = Math.imul(hash, 16777619);
+            }
+
+            const isReserved = (x, y) => {
+                if (x < 8 && y < 8) return true;
+                if (x >= modules - 8 && y < 8) return true;
+                if (x < 8 && y >= modules - 8) return true;
+                if (x >= ax && x < ax + 5 && y >= ay && y < ay + 5) return true;
+                return false;
+            };
+
+            for (let y = 0; y < modules; y++) {
+                for (let x = 0; x < modules; x++) {
+                    if (isReserved(x, y)) continue;
+                    // Timing lines
+                    if (x === 6 || y === 6) {
+                        if ((x + y) % 2 === 0) {
+                            ctx.fillRect(offset + x * cell, offset + y * cell, cell, cell);
+                        }
+                        continue;
+                    }
+                    hash = (Math.imul(hash ^ (x * 37 + y * 17), 1597334677)) >>> 0;
+                    if ((hash & 1) === 1) {
+                        ctx.fillRect(offset + x * cell, offset + y * cell, cell, cell);
+                    }
+                }
+            }
+        }
+
+        // Buka Modal QRIS Penuh
+        function openQrisModal() {
+            const modal = document.getElementById('qris-modal');
+            const slot = document.getElementById('modal-qr-slot');
+            slot.innerHTML = '';
+
+            if (!state.usingFallbackQr) {
+                const imgClone = document.createElement('img');
+                imgClone.src = './qris.jpg';
+                imgClone.alt = 'QRIS GasTopup, Konter';
+                imgClone.className = 'w-64 h-64 object-contain rounded-xl';
+                slot.appendChild(imgClone);
+            } else {
+                const canvasClone = document.createElement('canvas');
+                canvasClone.id = 'modal-qr-canvas';
+                canvasClone.width = 240;
+                canvasClone.height = 240;
+                slot.appendChild(canvasClone);
+                drawDeterministicQr('modal-qr-canvas', '00020101021126610014ID.CO.QRIS.WWW01189360091537706890000215ID10266537706890303A015204481453033605802ID5915GasTopup Konter6009OKU SELATAN');
+            }
+
+            modal.classList.remove('hidden');
+        }
+
+        // Tutup Modal QRIS Penuh
+        function closeQrisModal() {
+            document.getElementById('qris-modal').classList.add('hidden');
+        }
+    </script>
+</body>
+</html>
